@@ -1,0 +1,32 @@
+name: Node.js CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Syntax check and smoke test
+        run: |
+          npm test
+          node app.js &
+          APP_PID=$!
+          trap "kill $APP_PID" EXIT
+          for i in {1..20}; do
+            if curl -fsS http://localhost:5000/api/courses >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:5000/api/courses
+          curl -fsS http://localhost:5000/api/courses/stats
