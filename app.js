@@ -64,7 +64,7 @@ app.post('/api/courses', (req, res) => {
   const { name, description, target_date, status } = req.body || {};
   if (!name || !description || !target_date || !status)
     return res.status(400).json({ error: 'name, description, target_date, and status are required.' });
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(target_date) || Number.isNaN(Date.parse(target_date)))
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(target_date) || Number.isNaN(Date.parse(target_date)))
     return res.status(400).json({ error: 'target_date must be a valid date in YYYY-MM-DD format.' });
   if (!VALID_STATUSES.includes(status))
     return res.status(400).json({ error: `status must be one of: ${VALID_STATUSES.join(', ')}.` });
@@ -88,7 +88,7 @@ app.put('/api/courses/:id', (req, res) => {
     return res.status(400).json({ error: 'Only name, description, target_date, and status can be updated.' });
   if (updates.status !== undefined && !VALID_STATUSES.includes(updates.status))
     return res.status(400).json({ error: `status must be one of: ${VALID_STATUSES.join(', ')}.` });
-  if (updates.target_date !== undefined && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(updates.target_date) || Number.isNaN(Date.parse(updates.target_date))))
+  if (updates.target_date !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(updates.target_date) || Number.isNaN(Date.parse(updates.target_date))))
     return res.status(400).json({ error: 'target_date must be a valid date in YYYY-MM-DD format.' });
   if (updates.name !== undefined && !String(updates.name).trim()) return res.status(400).json({ error: 'name cannot be blank.' });
   if (updates.description !== undefined && !String(updates.description).trim()) return res.status(400).json({ error: 'description cannot be blank.' });
